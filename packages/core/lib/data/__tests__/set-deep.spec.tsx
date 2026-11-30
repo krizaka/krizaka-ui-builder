@@ -116,3 +116,23 @@ describe("setDeep", () => {
     });
   });
 });
+
+describe("setDeep prototype pollution", () => {
+  it.each([
+    "__proto__.polluted",
+    "a.__proto__.polluted",
+    "constructor.prototype.polluted",
+    "a.constructor.prototype.polluted",
+    "prototype.polluted",
+    "__proto__[0]",
+    "a[0].__proto__.polluted",
+  ])("refuses the path %s", (path) => {
+    expect(() => setDeep({ a: [{}] }, path, true)).toThrow(/unsafe/i);
+    expect(({} as any).polluted).toBeUndefined();
+    expect(Object.prototype).not.toHaveProperty("polluted");
+  });
+
+  it("still allows a key that only contains a forbidden word", () => {
+    expect(setDeep({}, "constructors", 1)).toEqual({ constructors: 1 });
+  });
+});

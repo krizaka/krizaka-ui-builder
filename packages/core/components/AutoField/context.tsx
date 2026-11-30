@@ -1,5 +1,9 @@
 import { createContext, PropsWithChildren, useContext, useMemo } from "react";
 
+/** Escape every regex metacharacter, the backslash first-class among them. */
+const escapeRegExp = (text: string) =>
+  text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 type NestedFieldContext = {
   localName?: string;
   readOnlyFields?: Partial<Record<string | number | symbol, boolean>>;
@@ -40,11 +44,7 @@ export const NestedFieldProvider = ({
 
         if (isLocal) {
           const subPathPattern = new RegExp(
-            `^(${name}|${wildcardName})\.`
-              .replace(/\[/g, "\\[")
-              .replace(/\]/g, "\\]")
-              .replace(/\./g, "\\.")
-              .replace(/\*/g, "\\*")
+            `^(${escapeRegExp(name)}|${escapeRegExp(wildcardName)})\\.`
           );
 
           const localName = readOnlyKey.replace(subPathPattern, "");
