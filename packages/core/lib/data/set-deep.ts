@@ -1,4 +1,5 @@
 import { isPlainObject } from "../is-plain-object";
+import { isUnsafeKey, parsePathPart } from "./parse-path-part";
 
 const copyContainer = (value: any) =>
   Array.isArray(value) ? [...value] : isPlainObject(value) ? { ...value } : {};
@@ -22,7 +23,12 @@ export function setDeep<T extends Record<string, any>>(
 
   for (let i = 0; i < parts.length; i++) {
     // Separate the “prop” piece and an optional “[index]” part (e.g. "myArr[0]" -> ["myArr", "0"]).
-    const [prop, idxStr] = parts[i].replace("]", "").split("[");
+    const { prop, idxStr } = parsePathPart(parts[i]);
+
+    if (isUnsafeKey(prop)) {
+      throw new Error(`setDeep: unsafe path segment "${prop}" in "${path}"`);
+    }
+
     const isLast = i === parts.length - 1;
 
     // If it has an index, treat it as an array
