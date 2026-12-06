@@ -14,7 +14,16 @@ allowBuilds:
 # Security pins for vulnerable transitive deps. Translated from main's yarn
 # `resolutions` (pnpm ignores `resolutions`); nested selectors use `>`.
 overrides:
-  "minimatch@>=7.0.0 <11.0.1": "11.0.4" # GHSA-g3hv-75wg-m249: no fix before 11 (via eslint, typescript-eslint)
+  "minimatch@>=7.0.0 <11.0.10": "11.0.10" # GHSA-g3hv-75wg-m249, GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4: no fix before 11 (via eslint, typescript-eslint)
+  # Dependabot alerts a parent keeps pinned (krizaka-internal#5759).
+  "glob@>=9.0.0 <14.0.6": "14.0.6" # GHSA-qxr8-q827-836c
+  "js-yaml@>=3.0.0 <3.15.2": "3.15.2" # GHSA-2883-xcg3-v3hh, GHSA-5p4m-2wfm-xmqj, GHSA-52cp-r559-cp3m, GHSA-h67p-54hq-rp68
+  "js-yaml@>=4.0.0 <4.3.2": "4.3.2" # GHSA-2883-xcg3-v3hh
+  "browserslist@<4.28.7": "4.28.7" # GHSA-c83g-rgw3-j3cx, GHSA-73wf-gq98-2v4g
+  "baseline-browser-mapping@<2.11.0": "2.11.0" # GHSA-w5vr-8v7q-w6rv
+  "immutable@<5.1.8": "5.1.8" # GHSA-xvcm-6775-5m9r, GHSA-v56q-mh7h-f735
+  "esbuild@<0.28.1": "0.28.2" # GHSA-g7r4-m6w7-qqqr
+  "@babel/core@<7.29.6": "7.29.6" # GHSA-4x5r-pxfx-6jf8
   yaml: ">=2.8.3"
   tar: "7.5.21"
   form-data: "4.0.6"
