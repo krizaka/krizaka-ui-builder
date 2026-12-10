@@ -126,10 +126,25 @@ describe("setDeep prototype pollution", () => {
     "prototype.polluted",
     "__proto__[0]",
     "a[0].__proto__.polluted",
+    "constructor[0].x",
+    "a.prototype",
+    "a.constructor",
+    "__proto__",
   ])("refuses the path %s", (path) => {
     expect(() => setDeep({ a: [{}] }, path, true)).toThrow(/unsafe/i);
     expect(({} as any).polluted).toBeUndefined();
     expect(Object.prototype).not.toHaveProperty("polluted");
+  });
+
+  it("does not pollute when the unsafe segment is last", () => {
+    expect(() => setDeep({}, "a.__proto__", { polluted: true })).toThrow();
+    expect(({} as any).polluted).toBeUndefined();
+  });
+
+  it("still allows a normal nested path", () => {
+    expect(setDeep({ a: { b: [{}] } }, "a.b[0].c", 1)).toEqual({
+      a: { b: [{ c: 1 }] },
+    });
   });
 
   it("still allows a key that only contains a forbidden word", () => {

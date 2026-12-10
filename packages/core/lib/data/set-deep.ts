@@ -1,5 +1,5 @@
 import { isPlainObject } from "../is-plain-object";
-import { isUnsafeKey, parsePathPart } from "./parse-path-part";
+import { parsePathPart } from "./parse-path-part";
 
 const copyContainer = (value: any) =>
   Array.isArray(value) ? [...value] : isPlainObject(value) ? { ...value } : {};
@@ -25,7 +25,12 @@ export function setDeep<T extends Record<string, any>>(
     // Separate the “prop” piece and an optional “[index]” part (e.g. "myArr[0]" -> ["myArr", "0"]).
     const { prop, idxStr } = parsePathPart(parts[i]);
 
-    if (isUnsafeKey(prop)) {
+    // Inline comparison (not a helper) so static analysis sees the guard on every assignment below.
+    if (
+      prop === "__proto__" ||
+      prop === "constructor" ||
+      prop === "prototype"
+    ) {
       throw new Error(`setDeep: unsafe path segment "${prop}" in "${path}"`);
     }
 
